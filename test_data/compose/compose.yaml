@@ -1,0 +1,18 @@
+# Docker Compose local stack (synthetic example)
+services:
+  api:
+    image: myacr.azurecr.io/orders-api:1.2.3
+    ports:
+      - "8080:8080"
+    environment:
+      - JWT_SECRET=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzeW50aGV0aWMifQ.fakeSig123
+      - DB_PASSWORD=syntheticComposePassword
+      - DATABASE_URL=postgres://appuser:fakepass@db:5432/orders
+      - ASPNETCORE_ENVIRONMENT=Development
+      - EMPTY_SETTING=
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: syntheticPostgresPassword

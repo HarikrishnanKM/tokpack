@@ -1,0 +1,50 @@
+# Multi-document Kubernetes manifest (synthetic example)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-config
+  namespace: orders
+data:
+  LOG_LEVEL: Information
+  AUTHOR: Platform Team
+  AUTHORITY: login.microsoftonline.com
+  TOKEN_ENDPOINT: oauth2/v2.0/token
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: orders-secret
+  namespace: orders
+type: Opaque
+data:
+  db-password: c3ludGhldGljUGFzc3dvcmQ=
+  signing-key: c3ludGhldGljU2lnbmluZ0tleQ==
+stringData:
+  api-token: fake-api-token-value
+  empty-note: ""
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: orders
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: orders-api
+  template:
+    metadata:
+      labels:
+        app: orders-api
+    spec:
+      containers:
+        - name: orders-api
+          image: myacr.azurecr.io/orders-api:1.2.3
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: orders-config
+            - secretRef:
+                name: orders-secret

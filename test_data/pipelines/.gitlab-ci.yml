@@ -1,0 +1,36 @@
+# GitLab CI migration target (synthetic example)
+
+.setup:
+  script:
+    - echo "Preparing build environment"
+
+.default_docker: &default_docker
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  tags:
+    - linux
+
+stages:
+  - build
+  - deploy
+
+build_app:
+  <<: *default_docker
+  stage: build
+  needs: []
+  variables:
+    API_TOKEN: $CI_JOB_TOKEN
+    TOKEN_TYPE: Bearer
+  script:
+    - !reference [.setup, script]
+    - 'curl --header "PRIVATE-TOKEN: glpat-fakeGitLabToken123456" https://gitlab.example.com/api/v4/projects'
+    - dotnet build "**/*.csproj"
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(main|release\/.*)$/'
+      when: on_success
+
+deploy_app:
+  stage: deploy
+  script:
+    - echo "Deploying to environment $TARGET_ENV"
+  environment:
+    name: production

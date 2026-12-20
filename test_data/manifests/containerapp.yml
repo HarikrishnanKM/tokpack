@@ -1,0 +1,35 @@
+# Azure Container App manifest (synthetic example)
+apiVersion: 2023-05-01
+type: Microsoft.App/containerApps
+name: ca-orders-api
+location: eastus2
+properties:
+  environmentId: /subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-orders/providers/Microsoft.App/managedEnvironments/cae-orders
+  configuration:
+    activeRevisionsMode: Single
+    ingress:
+      external: true
+      targetPort: 8080
+    secrets:
+      - name: db-password
+        value: syntheticDbPass123!
+      - name: kv-api-key
+        keyVaultUrl: https://kv-orders.vault.azure.net/secrets/api-key
+        identity: system
+  template:
+    containers:
+      - name: orders-api
+        image: myacr.azurecr.io/orders-api:1.2.3
+        env:
+          - name: ASPNETCORE_ENVIRONMENT
+            value: Production
+          - name: DB_PASSWORD
+            secretRef: db-password
+          - name: API_KEY
+            secretRef: kv-api-key
+        resources:
+          cpu: 0.5
+          memory: 1Gi
+    scale:
+      minReplicas: 1
+      maxReplicas: 5

@@ -1,0 +1,4 @@
+name: broken-pipeline
+steps:
+  - script: [unclosed
+    displayName: invalid yaml

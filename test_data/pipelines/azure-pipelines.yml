@@ -1,0 +1,46 @@
+# Azure DevOps build and deploy pipeline (synthetic example)
+# Scheduled nightly run
+
+trigger:
+  branches:
+    include:
+      - main
+
+schedules:
+  - cron: "0 2 * * *"
+    displayName: Nightly build
+    branches:
+      include:
+        - main
+
+variables:
+  acrName: contosoacr
+  buildConfiguration: Release
+  projectPattern: "**/*.csproj"
+  envName: ${{ variables.env }}
+
+stages:
+  - stage: Build
+    displayName: Build and push image
+    jobs:
+      - job: BuildJob
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          # Restore and compile
+          - script: |
+              dotnet restore $(projectPattern)
+              docker login myacr.azurecr.io -u builder --password fakePassword123
+              password=inlineSecret && token=$(System.AccessToken)
+              echo "Dynamic URL: https://$(acrName).azurecr.io/app"
+            displayName: Build and login
+
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: sc-contoso-prod
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                curl -s "https://contosostorage.blob.core.windows.net/releases?sv=2023-11-03&sig=syntheticFakeSigValue"
+                az acr show --name $(acrName)
+                echo "Digest: sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
